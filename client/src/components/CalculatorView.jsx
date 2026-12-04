@@ -29,7 +29,7 @@ export function CalculatorView({
   const [editingKey, setEditingKey] = useState(null);
   const [editDraft, setEditDraft] = useState('');
   const [selectedAccountId, setSelectedAccountId] = useState('');
-  const [quoteRateFilter, setQuoteRateFilter] = useState('all');
+  const [quoteRateFilter, setQuoteRateFilter] = useState('usdt');
 
   useEffect(() => {
     if (!selectedAccountId && accounts.length > 0) {
