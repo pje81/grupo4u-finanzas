@@ -1,20 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { SidebarNav } from './components/SidebarNav.jsx';
 import { CalculatorView } from './components/CalculatorView.jsx';
-import { OperationsView } from './components/OperationsView.jsx';
 import { AccountsView } from './components/AccountsView.jsx';
 import { ChartsView } from './components/ChartsView.jsx';
-import { OperationModal } from './components/OperationModal.jsx';
 import { IconRefresh, IconSun, IconMoon } from './components/Icons.jsx';
 
 const VIEW_HEADERS = {
   calculator: {
     title: 'Calculadora Cambiaria',
     subtitle: 'Tasas en vivo directamente desde BCV Oficial y Binance P2P'
-  },
-  operations: {
-    title: 'Operaciones del Día',
-    subtitle: 'Control de cambios, referencias bancarias y exportación a Excel'
   },
   accounts: {
     title: 'Cuentas y Pago Móvil',
@@ -32,9 +26,6 @@ export default function App() {
   const [ratesData, setRatesData] = useState(null);
   const [loadingRates, setLoadingRates] = useState(false);
   const [accounts, setAccounts] = useState([]);
-  const [operations, setOperations] = useState([]);
-  const [opModalOpen, setOpModalOpen] = useState(false);
-  const [opInitialData, setOpInitialData] = useState(null);
   const [toast, setToast] = useState('');
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const toastTimer = useRef(null);
@@ -86,69 +77,21 @@ export default function App() {
     }
   }, []);
 
-  const fetchOperations = useCallback(async () => {
-    try {
-      const res = await fetch('/api/operations');
-      if (res.ok) {
-        const json = await res.json();
-        setOperations(json.operations || []);
-      }
-    } catch {
-      // ignore offline
-    }
-  }, []);
-
   useEffect(() => {
     fetchRates(false, true);
     fetchAccounts();
-    fetchOperations();
     const interval = setInterval(() => fetchRates(false, true), 2 * 60 * 1000);
     return () => clearInterval(interval);
-  }, [fetchRates, fetchAccounts, fetchOperations]);
+  }, [fetchRates, fetchAccounts]);
 
   async function handleInstallPwa() {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     if (choice.outcome === 'accepted') {
-      notify('Grupo4U Finanzas instalada en tu dispositivo');
+      notify('Grupo4U instalada en tu dispositivo');
     }
     setDeferredPrompt(null);
-  }
-
-  async function handleSaveOperation(payload) {
-    const res = await fetch('/api/operations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      notify('Error al registrar la operación');
-      return;
-    }
-    await fetchOperations();
-    notify('Operación registrada en el historial');
-  }
-
-  async function handleToggleOperationStatus(op) {
-    const nextStatus = op.status === 'confirmada' ? 'pendiente' : 'confirmada';
-    const res = await fetch(`/api/operations/${op.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: nextStatus })
-    });
-    if (res.ok) {
-      await fetchOperations();
-      notify(`Operación marcada como ${nextStatus}`);
-    }
-  }
-
-  async function handleDeleteOperation(id) {
-    const res = await fetch(`/api/operations/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      await fetchOperations();
-      notify('Operación eliminada');
-    }
   }
 
   async function handleSaveAccount(editingId, payload) {
@@ -173,8 +116,6 @@ export default function App() {
     }
   }
 
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const todayOpsCount = operations.filter((o) => o.date === todayIso).length;
   const header = VIEW_HEADERS[activeTab] || VIEW_HEADERS.calculator;
 
   const isLive = Boolean(ratesData?.bcv?.live || ratesData?.usdt?.live);
@@ -187,7 +128,6 @@ export default function App() {
       <SidebarNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        todayOpsCount={todayOpsCount}
         accountsCount={accounts.length}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -200,7 +140,7 @@ export default function App() {
           <div className="topbar-mobile-brand">
             <img src="/logos/logo-gold.jpg" alt="Logo Grupo4U" className="brand-logo-img" style={{ width: 36, height: 36 }} />
             <div>
-              <div className="brand-title" style={{ fontSize: '15px' }}>Grupo4U Finanzas</div>
+              <div className="brand-title" style={{ fontSize: '15px' }}>Grupo4U Comercial</div>
               <div className="brand-sub">{header.title}</div>
             </div>
           </div>
@@ -244,23 +184,7 @@ export default function App() {
             <CalculatorView
               ratesData={ratesData}
               accounts={accounts}
-              onQuickRegister={(prefill) => {
-                setOpInitialData(prefill);
-                setOpModalOpen(true);
-              }}
               onNotify={notify}
-            />
-          )}
-
-          {activeTab === 'operations' && (
-            <OperationsView
-              operations={operations}
-              onOpenNewModal={() => {
-                setOpInitialData(null);
-                setOpModalOpen(true);
-              }}
-              onToggleStatus={handleToggleOperationStatus}
-              onDeleteOperation={handleDeleteOperation}
             />
           )}
 
@@ -276,15 +200,6 @@ export default function App() {
           {activeTab === 'charts' && <ChartsView />}
         </main>
       </div>
-
-      <OperationModal
-        open={opModalOpen}
-        initialData={opInitialData}
-        ratesData={ratesData}
-        accounts={accounts}
-        onClose={() => setOpModalOpen(false)}
-        onSave={handleSaveOperation}
-      />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

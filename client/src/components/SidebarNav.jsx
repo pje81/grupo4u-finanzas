@@ -1,9 +1,8 @@
 import React from 'react';
-import { IconCalc, IconList, IconBank, IconChart, IconSun, IconMoon, IconDownload } from './Icons.jsx';
+import { IconCalc, IconBank, IconChart, IconSun, IconMoon, IconDownload } from './Icons.jsx';
 
 const NAV_ITEMS = [
   { id: 'calculator', label: 'Calculadora', shortLabel: 'Calcular', Icon: IconCalc },
-  { id: 'operations', label: 'Operaciones', shortLabel: 'Historial', Icon: IconList },
   { id: 'accounts', label: 'Cuentas y Pagos', shortLabel: 'Cuentas', Icon: IconBank },
   { id: 'charts', label: 'Histórico y Brecha', shortLabel: 'Gráficos', Icon: IconChart }
 ];
@@ -11,7 +10,6 @@ const NAV_ITEMS = [
 export function SidebarNav({
   activeTab,
   onSelectTab,
-  todayOpsCount,
   accountsCount,
   theme,
   onToggleTheme,
@@ -26,18 +24,13 @@ export function SidebarNav({
             <img src="/logos/logo-gold.jpg" alt="Logo Grupo4U" className="brand-logo-img" />
             <div>
               <div className="brand-title">Grupo4U</div>
-              <div className="brand-sub">Tesorería y Finanzas</div>
+              <div className="brand-sub">Equipo Comercial</div>
             </div>
           </div>
 
           <nav className="nav-list">
             {NAV_ITEMS.map(({ id, label, Icon }) => {
-              const badge =
-                id === 'operations' && todayOpsCount > 0
-                  ? todayOpsCount
-                  : id === 'accounts' && accountsCount > 0
-                  ? accountsCount
-                  : null;
+              const badge = id === 'accounts' && accountsCount > 0 ? accountsCount : null;
               return (
                 <button
                   key={id}

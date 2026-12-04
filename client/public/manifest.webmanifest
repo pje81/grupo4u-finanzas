@@ -1,7 +1,7 @@
 {
-  "name": "Grupo4U Finanzas",
+  "name": "Grupo4U Comercial",
   "short_name": "Grupo4U",
-  "description": "Plataforma cambiaria del equipo de finanzas de Grupo4U: tasas BCV y Binance P2P en tiempo real, cuentas de pago, operaciones e histórico.",
+  "description": "App cambiaria del equipo comercial de Grupo4U: tasas BCV y Binance P2P en tiempo real, diferencial cambiario, cuentas de pago y gráficos históricos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f6fa",

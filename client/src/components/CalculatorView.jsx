@@ -9,21 +9,19 @@ import {
   IconCopy,
   IconWhatsApp,
   IconEdit,
-  IconPlus,
   IconClose
 } from './Icons.jsx';
 
-const PRESETS_USD = [10, 20, 50, 100, 250, 500, 1000];
+const PRESETS_USD = [1, 10, 20, 50, 100, 250, 500, 1000];
 const PRESETS_VES = [10000, 50000, 100000, 250000, 500000, 1000000];
 
 export function CalculatorView({
   ratesData,
   accounts,
-  onQuickRegister,
   onNotify
 }) {
   const [mode, setMode] = useState('usd_to_ves');
-  const [inputText, setInputText] = useState('100');
+  const [inputText, setInputText] = useState('1');
   const [usdtMode, setUsdtMode] = useState('average'); // 'buy' | 'average' | 'sell'
   const [overrides, setOverrides] = useState({ bcvUsd: null, bcvEur: null, usdt: null });
   const [editingKey, setEditingKey] = useState(null);
@@ -154,19 +152,6 @@ export function CalculatorView({
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
 
-  function handleRegisterCard(rateType, rateUsed, resultValue) {
-    const amountUsd = mode === 'usd_to_ves' ? amount : resultValue;
-    const amountVes = mode === 'usd_to_ves' ? resultValue : amount;
-    onQuickRegister({
-      direction: mode,
-      rateType,
-      rateUsed,
-      amountUsd: Number(amountUsd.toFixed(2)),
-      amountVes: Number(amountVes.toFixed(2)),
-      accountId: selectedAccountId
-    });
-  }
-
   const cards = [
     {
       key: 'bcvUsd',
@@ -239,7 +224,7 @@ export function CalculatorView({
               className={mode === 'usd_to_ves' ? 'active' : ''}
               onClick={() => {
                 setMode('usd_to_ves');
-                setInputText('100');
+                setInputText('1');
               }}
             >
               $ Divisas → Bs.
@@ -442,26 +427,15 @@ export function CalculatorView({
                 {c.sourceLabel.split(' ')[0]} ↗
               </a>
 
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => handleCopyAmount(c.result, c.key)}
-                  title="Copiar monto para Pago Móvil / transferencia"
-                >
-                  <IconCopy size={13} />
-                  <span>Copiar</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => handleRegisterCard(c.key, c.rate, c.result)}
-                  title="Registrar en el historial de operaciones del día"
-                >
-                  <IconPlus size={13} />
-                  <span>Registrar</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleCopyAmount(c.result, c.key)}
+                title="Copiar monto para Pago Móvil / transferencia"
+              >
+                <IconCopy size={13} />
+                <span>Copiar monto</span>
+              </button>
             </div>
           </article>
         ))}
