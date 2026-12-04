@@ -1,0 +1,20 @@
+{
+  "name": "grupo4u-finanzas",
+  "version": "1.0.0",
+  "description": "App Web PWA para el equipo de finanzas de Grupo4U: tasas BCV y Binance P2P en tiempo real, cuentas de pago, historial de operaciones y gráficos históricos.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "install:all": "npm install && npm --prefix client install"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

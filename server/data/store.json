@@ -1,0 +1,79 @@
+{
+  "accounts": [
+    {
+      "id": "acc-banesco-pm",
+      "label": "Pago Móvil Banesco · Grupo4U",
+      "type": "pago_movil",
+      "bank": "Banesco (0134)",
+      "holder": "Grupo4U C.A.",
+      "documentId": "J-50123456-0",
+      "phone": "0414-0000000",
+      "accountNumber": "",
+      "emailOrId": "",
+      "isDefault": true,
+      "notes": "Ejemplo editable · reemplaza con los datos reales de Grupo4U"
+    },
+    {
+      "id": "acc-mercantil-tr",
+      "label": "Transferencia Mercantil · Tesorería",
+      "type": "transferencia",
+      "bank": "Banco Mercantil (0105)",
+      "holder": "Grupo4U C.A.",
+      "documentId": "J-50123456-0",
+      "phone": "",
+      "accountNumber": "0105-0000-00-0000000000",
+      "emailOrId": "",
+      "isDefault": false,
+      "notes": "Cuenta corriente principal para montos altos"
+    },
+    {
+      "id": "acc-binance-usdt",
+      "label": "Binance Pay / USDT · Grupo4U",
+      "type": "usdt",
+      "bank": "Binance Pay (TRC20 / Pay ID)",
+      "holder": "Tesorería Grupo4U",
+      "documentId": "",
+      "phone": "",
+      "accountNumber": "",
+      "emailOrId": "finanzas@grupo4u.com",
+      "isDefault": false,
+      "notes": "Enviar comprobante de ID de orden tras transferir"
+    }
+  ],
+  "operations": [
+    {
+      "id": "op-demo-1",
+      "createdAt": "2026-12-04T15:24:58.318Z",
+      "date": "2026-12-04",
+      "client": "Proveedor Logística Caracas",
+      "direction": "usd_to_ves",
+      "rateType": "bcvUsd",
+      "rateUsed": 935.4819,
+      "amountUsd": 250,
+      "amountVes": 233870.48,
+      "accountId": "acc-banesco-pm",
+      "accountLabel": "Pago Móvil Banesco · Grupo4U",
+      "reference": "849201",
+      "notes": "Pago factura semanal (registro de ejemplo)",
+      "status": "confirmada",
+      "operator": "Finanzas"
+    },
+    {
+      "id": "op-demo-2",
+      "createdAt": "2026-12-04T16:24:58.318Z",
+      "date": "2026-12-04",
+      "client": "Cliente Corporativo Altamira",
+      "direction": "usd_to_ves",
+      "rateType": "bcvEur",
+      "rateUsed": 1012.0698,
+      "amountUsd": 180,
+      "amountVes": 182172.56,
+      "accountId": "acc-mercantil-tr",
+      "accountLabel": "Transferencia Mercantil · Tesorería",
+      "reference": "304912",
+      "notes": "Liquidación a tasa Euro BCV (ejemplo)",
+      "status": "pendiente",
+      "operator": "Finanzas"
+    }
+  ]
+}

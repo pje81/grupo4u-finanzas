@@ -1,0 +1,15 @@
+services:
+  grupo4u-finanzas:
+    build: .
+    container_name: grupo4u-finanzas
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+    volumes:
+      - grupo4u_data:/app/server/data
+
+volumes:
+  grupo4u_data:
