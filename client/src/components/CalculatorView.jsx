@@ -58,8 +58,12 @@ export function CalculatorView({
   const hasAnyOverride = Boolean(overrides.bcvUsd || overrides.bcvEur || overrides.usdt);
   const selectedAccount = accounts.find((a) => a.id === selectedAccountId) || null;
 
-  const eurDiffPct = activeRates.bcvUsd > 0 ? ((activeRates.bcvEur - activeRates.bcvUsd) / activeRates.bcvUsd) * 100 : 0;
-  const usdtDiffPct = activeRates.bcvUsd > 0 ? ((activeRates.usdt - activeRates.bcvUsd) / activeRates.bcvUsd) * 100 : 0;
+  const eurDiffBs = activeRates.bcvEur - activeRates.bcvUsd;
+  const eurDiffPct = activeRates.bcvUsd > 0 ? (eurDiffBs / activeRates.bcvUsd) * 100 : 0;
+  const usdtDiffBs = activeRates.usdt - activeRates.bcvUsd;
+  const usdtDiffPct = activeRates.bcvUsd > 0 ? (usdtDiffBs / activeRates.bcvUsd) * 100 : 0;
+  const usdtVsEurBs = activeRates.usdt - activeRates.bcvEur;
+  const usdtVsEurPct = activeRates.bcvEur > 0 ? (usdtVsEurBs / activeRates.bcvEur) * 100 : 0;
 
   function calcResult(rate) {
     if (mode === 'usd_to_ves') return amount * rate;
@@ -69,6 +73,42 @@ export function CalculatorView({
   const resBcvUsd = calcResult(activeRates.bcvUsd);
   const resBcvEur = calcResult(activeRates.bcvEur);
   const resUsdt = calcResult(activeRates.usdt);
+
+  const spreadsList = [
+    {
+      id: 'usdt-bcv',
+      label: 'Diferencial USDT vs Dólar BCV',
+      pct: usdtDiffPct,
+      unitBs: usdtDiffBs,
+      totalText:
+        mode === 'usd_to_ves'
+          ? `Para $ ${fmtVE(amount, 2)}: ${resUsdt - resBcvUsd >= 0 ? '+' : '-'}Bs. ${fmtVE(Math.abs(resUsdt - resBcvUsd), 2)}`
+          : `Diferencia: ${fmtVE(Math.abs(resBcvUsd - resUsdt), 2)} $`,
+      accent: 'var(--accent-usdt)'
+    },
+    {
+      id: 'eur-bcv',
+      label: 'Diferencial Euro BCV vs Dólar BCV',
+      pct: eurDiffPct,
+      unitBs: eurDiffBs,
+      totalText:
+        mode === 'usd_to_ves'
+          ? `Para $ ${fmtVE(amount, 2)}: ${resBcvEur - resBcvUsd >= 0 ? '+' : '-'}Bs. ${fmtVE(Math.abs(resBcvEur - resBcvUsd), 2)}`
+          : `Diferencia: ${fmtVE(Math.abs(resBcvUsd - resBcvEur), 2)} $`,
+      accent: 'var(--accent-eur)'
+    },
+    {
+      id: 'usdt-eur',
+      label: 'Diferencial USDT vs Euro BCV',
+      pct: usdtVsEurPct,
+      unitBs: usdtVsEurBs,
+      totalText:
+        mode === 'usd_to_ves'
+          ? `Para $ ${fmtVE(amount, 2)}: ${resUsdt - resBcvEur >= 0 ? '+' : '-'}Bs. ${fmtVE(Math.abs(resUsdt - resBcvEur), 2)}`
+          : `Diferencia: ${fmtVE(Math.abs(resBcvEur - resUsdt), 2)} $`,
+      accent: 'var(--accent-bcv)'
+    }
+  ];
 
   function startEdit(key) {
     setEditingKey(key);
@@ -271,6 +311,35 @@ export function CalculatorView({
         </div>
       </section>
 
+      {/* Diferencial Cambiario en tiempo real */}
+      <section className="grid-3" aria-label="Diferencial cambiario entre tasas">
+        {spreadsList.map((s) => (
+          <div key={s.id} className="kpi-card" style={{ padding: '14px 16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <span className="kpi-label">{s.label}</span>
+              <span
+                className="num"
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: s.accent
+                }}
+              >
+                {s.unitBs >= 0 ? '+' : '-'}Bs. {fmtVE(Math.abs(s.unitBs), 2)} / $
+              </span>
+            </div>
+            <div
+              className="kpi-value num"
+              style={{ fontSize: '22px', marginTop: '4px', color: s.accent }}
+            >
+              {s.pct >= 0 ? '+' : ''}
+              {fmtVE(s.pct, 2)}%
+            </div>
+            <div className="kpi-sub tabular">{s.totalText}</div>
+          </div>
+        ))}
+      </section>
+
       {/* Tarjetas de las 3 Tasas */}
       <section className="grid-3" aria-label="Cotizaciones en tiempo real">
         {cards.map((c) => (
@@ -435,10 +504,10 @@ export function CalculatorView({
               value={quoteRateFilter}
               onChange={(e) => setQuoteRateFilter(e.target.value)}
             >
+              <option value="usdt">Solo Dólar USDT (Binance P2P)</option>
               <option value="all">Las 3 tasas (BCV, Euro BCV y USDT)</option>
               <option value="bcvUsd">Solo Dólar BCV</option>
               <option value="bcvEur">Solo Tasa Euro BCV</option>
-              <option value="usdt">Solo Dólar USDT (Binance P2P)</option>
             </select>
           </div>
         </div>

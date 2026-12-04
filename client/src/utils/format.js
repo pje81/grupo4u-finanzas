@@ -81,9 +81,15 @@ export function buildWhatsAppQuote({ mode, amount, rates, selectedAccount, highl
     }
   } else {
     lines.push(`Monto en Bolívares: *Bs. ${fmtVE(amount, 2)}*`, '');
-    lines.push(`• *Dólar BCV* (Bs. ${fmtVE(rates.bcvUsd, 4)}): *$ ${fmtVE(amount / rates.bcvUsd, 2)}*`);
-    lines.push(`• *Tasa Euro BCV* (Bs. ${fmtVE(rates.bcvEur, 4)}): *$ ${fmtVE(amount / rates.bcvEur, 2)}*`);
-    lines.push(`• *Dólar USDT P2P* (Bs. ${fmtVE(rates.usdt, 2)}): *${fmtVE(amount / rates.usdt, 2)} USDT*`);
+    const entries = [
+      { key: 'bcvUsd', name: 'Dólar BCV', rate: rates.bcvUsd, dec: 4, res: `$ ${fmtVE(amount / rates.bcvUsd, 2)}` },
+      { key: 'bcvEur', name: 'Tasa Euro BCV', rate: rates.bcvEur, dec: 4, res: `$ ${fmtVE(amount / rates.bcvEur, 2)}` },
+      { key: 'usdt', name: 'Dólar USDT (Binance P2P)', rate: rates.usdt, dec: 2, res: `${fmtVE(amount / rates.usdt, 2)} USDT` }
+    ];
+    for (const e of entries) {
+      if (highlightRateKey && highlightRateKey !== 'all' && e.key !== highlightRateKey) continue;
+      lines.push(`• *${e.name}* (Bs. ${fmtVE(e.rate, e.dec)}): *${e.res}*`);
+    }
   }
 
   if (selectedAccount) {
